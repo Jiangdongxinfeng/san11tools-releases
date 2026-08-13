@@ -10,14 +10,14 @@
     "release_date": "2026-07-13"
   },
   "San11DataEditor": {
-    "version": "1.1.5",
-    "download_url": "https://github.com/Jiangdongxinfeng/san11tools-releases/releases/download/vSan11DataEditor-1.1.5/San11DataEditor-Windows-x64-v1.1.5.zip",
-    "src_download_url": "https://github.com/Jiangdongxinfeng/san11tools-releases/releases/download/vSan11DataEditor-1.1.5/San11DataEditor-src-v1.1.5.zip",
-    "sha256": "63dc44deae6d04ad4a05af8e41b8cf6865b01bdc21332c97e94ebe8a4fb24d6e",
-    "size": 55242860,
-    "changelog": "msg编辑功能完善",
-    "release_date": "2026-08-02",
-    "src_sha256": "42b78877d6251f5016aad9d7b25d73ca3ab12f866743170b9e443f5d8e1a58bd"
+    "version": "1.1.6",
+    "download_url": "https://github.com/Jiangdongxinfeng/san11tools-releases/releases/download/vSan11DataEditor-1.1.6/San11DataEditor-Windows-x64-v1.1.6.zip",
+    "src_download_url": "https://github.com/Jiangdongxinfeng/san11tools-releases/releases/download/vSan11DataEditor-1.1.6/San11DataEditor-src-v1.1.6.zip",
+    "sha256": "5d33159fe7ff5ffb8c67f431ae3d269d8b20e0eceeb39229cdd92300c0382ca4",
+    "size": 56734006,
+    "changelog": "本版本重点修正文件类别展示、编辑/保存边界和异步交互可靠性，并补齐扩展武将与 MSG 的安全写回流程。\n\n### 界面与数据导航\n\n- 左侧类别树现在只显示当前打开文件实际包含的数据。外部 `scenario.s11` 仅用于名称和引用解析，不再把城市、建筑、宝物等无关类别加入当前文件。\n- 为 SCEN、存档/TS、`scenario.s11`、MakeData、SysSave、扩展武将目录和 MSG 分别建立明确的类别矩阵。\n- 类别筛选会保留原选中项；没有匹配类别时清空旧表格和详情，避免继续显示上一类别的数据。\n- 修复类别计数重复追加、表格排序后编辑错行、CSV 导出包含空白占位列等问题。\n- 单条编辑点击“确定”但没有改变字段时，不再产生脏标记或误启用“保存”。\n\n### 编辑与保存安全\n\n- 文件模式按真实写回能力启用编辑。目前可写范围为：\n  - MSG 消息文件；\n  - v26 扩展武将身份目录中的 UUID、亲属/关系和归属时间线；\n  - 已配置的 PK2/PK3 特技扩展 XML。\n- 尚无可靠回写器的 `.s11` 类别明确设为只读浏览/CSV 导出，避免出现“界面已修改、磁盘文件未变化”的假保存。\n- MSG、扩展武将身份目录和特技 XML 使用临时文件原子替换，并在写入前生成备份。\n- 旧版固定 2000 槽位 `custom_person.s11` 保持只读；扩展武将身份 UUID 不允许批量覆盖，防止复制唯一标识。\n- 势力同盟和友好度的双向同步会标记所有实际受影响的势力；筛选后未显示的位标志不会在保存时被清零。\n\n### MSG 编辑器\n\n- MSG 编辑会话改为整份消息表事务：关闭并放弃时可还原本次打开编辑器后的所有修改、追加和清空操作。\n- 保存前统一执行 DSL/IR、引用、编码、字节码 round-trip 和容器重建校验；确定错误阻止保存，风险项需明确确认。\n- 保存后刷新主列表；写入前生成同目录 `.msg.bak` 备份。\n- 保持消息 ID 稳定：新增仅在末尾追加，删除只清空当前 ID，不自动重编号或改写 Jump/Call。\n\n### 特技 XML 与版本切换\n\n- 目标版本会在读取文件前决定扩展武将/特技布局，修复先解析、后切换导致的布局失效。\n- 切换目标版本或特技 XML 前会检查未保存的特技修改；需要重新解析时，只有新来源加载成功才提交切换。\n- 外部特技 XML 每次都从原始文件数据重新叠加，避免多次切换后残留旧 XML 内容。\n- 特技 XML 保存前生成 `.skill_xml.bak` 备份。\n\n### 文件、内存与窗口生命周期\n\n- 打开文件、切换编码和重新加载改为事务式提交：候选文件解析失败时继续保留当前文件、编码和未保存修改。\n- 文件解析期间锁定会改变解析来源的菜单，防止并发修改配置。\n- Attach 会先完成进程读取和数据快照再切换到内存模式；失败时恢复原文件与内存布局上下文。\n- Detach 后恢复先前打开的文件、状态和类别，而不是进入空白界面。\n- 关闭窗口时会等待文件/表格后台线程安全结束，避免 `QThread destroyed while running`。\n\n### 文档与本地化\n\n- 新增综合《使用说明》和版本更新日志，扩充 MSG 专项说明中的保存与备份规则。\n- 简体中文、繁体中文、英语、日语和韩语文案同步真实读写能力。\n- 多语言生成脚本保持幂等，重新生成不会回退关键交互文案。\n\n### 升级提示\n\n- 从 1.1.5 升级后，部分过去能打开编辑框的文件类别会显示为只读。这是为了匹配当前实际写回能力，并非数据读取功能被移除。\n- 写入前仍建议另存工作副本。工具生成的 `.bak` 文件只保留对应写入前的备份，不替代版本化归档。",
+    "release_date": "2026-08-13",
+    "src_sha256": "bcaf6f85408257281d3a55ad80b71534325eef7ef106bad8fd72187f52404db3"
   },
   "San11ResTools": {
     "version": "1.1.3",
